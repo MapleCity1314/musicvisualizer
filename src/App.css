@@ -1,0 +1,340 @@
+:root {
+  --dark-bg: #09090b;
+  --card-bg: rgba(24, 24, 27, 0.6);
+  --primary: #8b5cf6; /* Violet */
+  --secondary: #ec4899; /* Pink */
+  --accent: #22d3ee; /* Cyan */
+  --text-main: #ffffff;
+  --text-dim: #a1a1aa;
+  
+  /* 动态变量，由JS控制 */
+  --music-pulse: 1; 
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+body {
+  background-color: var(--dark-bg);
+  color: var(--text-main);
+  font-family: 'Outfit', 'Inter', sans-serif; /* 建议字体 */
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* --- 容器与律动背景 --- */
+.app-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  /* 径向渐变底色 */
+  background: radial-gradient(circle at center, #1e1b4b 0%, #020617 100%);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  opacity: 0.5;
+  /* 核心：应用律动缩放 */
+  transform: scale(var(--music-pulse));
+  transition: transform 0.1s linear; /* 快速响应 */
+}
+
+.orb-1 {
+  width: 500px;
+  height: 500px;
+  background: var(--primary);
+  top: -10%;
+  left: -10%;
+}
+.orb-2 {
+  width: 400px;
+  height: 400px;
+  background: var(--secondary);
+  bottom: -10%;
+  right: -10%;
+}
+.orb-3 {
+  width: 300px;
+  height: 300px;
+  background: var(--accent);
+  top: 40%;
+  left: 40%;
+  opacity: 0.3;
+}
+
+/* --- 主播放器卡片 --- */
+.player-card {
+  width: 900px;
+  max-width: 95vw;
+  height: 650px; /* 更高，容纳堆叠布局 */
+  max-height: 90vh;
+  
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 32px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+  
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* 1. 可视化区域 (占据上半部分) */
+.viz-screen {
+  flex: 1.5; /* 占比更大 */
+  position: relative;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.empty-placeholder {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+  opacity: 0.7;
+}
+
+/* 2. 播放器主体 (占据下半部分) */
+.player-body {
+  flex: 1;
+  padding: 24px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* 内容靠下 */
+  gap: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+}
+
+/* A. 歌曲信息 */
+.track-meta {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.track-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+.track-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.badge {
+  font-size: 0.7rem;
+  background: rgba(255,255,255,0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* B. 进度条区域 */
+.progress-section {
+  width: 100%;
+}
+.time-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 全宽大滑块样式 */
+.seek-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+}
+.seek-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  /* 进度颜色渐变 */
+  background: linear-gradient(to right, var(--primary), var(--secondary) var(--progress), rgba(255,255,255,0.1) var(--progress));
+  border-radius: 3px;
+}
+.seek-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  margin-top: -6px; /* 居中 */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+.seek-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.3);
+}
+
+/* C. 控制按钮行 */
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.side-controls {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.side-controls.right {
+  justify-content: flex-end;
+}
+
+/* 按钮样式 */
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.icon-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+/* 可视化切换胶囊 */
+.viz-switcher {
+  display: flex;
+  background: rgba(0,0,0,0.3);
+  border-radius: 20px;
+  padding: 4px;
+}
+.mini-tag {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mini-tag.active {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-weight: 600;
+}
+
+/* 主播放按钮 (FAB) */
+.play-fab {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: white;
+  color: black;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+}
+.play-fab:hover:not(.disabled) {
+  transform: scale(1.1);
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
+}
+.play-fab:active {
+  transform: scale(0.95);
+}
+.play-fab.disabled {
+  background: #3f3f46;
+  color: #71717a;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 音量条 */
+.volume-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.05);
+  padding: 8px 12px;
+  border-radius: 20px;
+  color: var(--text-dim);
+}
+.volume-slider {
+  -webkit-appearance: none;
+  width: 80px;
+  height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  outline: none;
+}
+.volume-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, white var(--vol), transparent var(--vol));
+  border-radius: 2px;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0; 
+  height: 0;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .player-card {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+  .player-body {
+    padding: 20px;
+  }
+  .controls-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .side-controls {
+    width: 100%;
+    justify-content: center !important;
+  }
+  .viz-screen {
+    flex: 2;
+  }
+}
